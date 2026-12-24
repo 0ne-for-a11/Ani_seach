@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFDF9">
+  <meta name="description" content="Anime Finder — discover anime, manga, manhwa and light novels, personalize recommendations, and track releases.">
+  <title>Anime Finder</title>
+  <link rel="preconnect" href="https://graphql.anilist.co">
+  <link rel="preconnect" href="https://kitsu.io">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="top-left">
+        <button id="menuButton" class="icon-button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+        <div class="brand"><span class="brand-mark">✦</span><span>ANIME<span class="brand-light">FINDER</span></span></div>
+      </div>
+      <div class="top-actions">
+        <label class="media-label" for="mediaSelect">Browse</label>
+        <select id="mediaSelect" class="media-select" aria-label="Choose media type">
+          <option value="ANIME">Anime</option>
+          <option value="MANHWA">Manhwa</option>
+          <option value="MANGA">Manga</option>
+          <option value="LIGHT_NOVEL">Light Novel</option>
+        </select>
+        
+      </div>
+    </header>
+
+    <aside id="sideMenu" class="side-menu" aria-hidden="true">
+      <div class="menu-heading"><span>Explore</span><button id="closeMenu" class="icon-button" aria-label="Close menu">×</button></div>
+      <nav class="menu-nav">
+        <button data-page="discover" class="menu-link active">✦ <span>Discover</span></button>
+        <button data-page="recommendations" class="menu-link">⌕ <span>Recommendations</span></button>
+        <button data-page="calendar" class="menu-link">▦ <span>Release calendar</span></button>
+        <button data-page="news" class="menu-link">▤ <span>Anime news</span></button>
+        <button data-page="mylist" class="menu-link">▣ <span>My list</span></button>
+        <button data-page="finder" class="menu-link">⌕ <span>Don't know the name</span></button>
+        <button data-page="account" class="menu-link">◉ <span>Account & sign in</span></button>
+      </nav>
+      <button data-page="forum" class="menu-link forum-menu-link">✎ <span>Forum & suggestions</span></button>
+      <div class="menu-note">Sign in to sync your list, progress and votes.</div>
+    </aside>
+    <div id="menuScrim" class="scrim"></div>
+
+    <main>
+      <section id="page-discover" class="page active">
+        <div class="section-heading"><div><p class="eyebrow">FIND SOMETHING GREAT</p><h1>Discover</h1><p class="page-subtitle">Explore collections selected from the catalog.</p></div></div>
+        <div class="catalog-download-row"><span id="catalogStatus" class="muted small" role="status">Browse the catalogue and save titles to My List.</span></div>
+        <div id="rankingSections"></div>
+      </section>
+
+      <section id="page-recommendations" class="page">
+        <div class="recommend-hero"><div><p class="eyebrow">MADE AROUND YOUR TASTE</p><h1>Find your next favorite.</h1><p class="page-subtitle">Personalized anime, manga, manhwa and light novel recommendations.</p></div><div class="recommend-search"><input id="recommendationSearch" type="search" placeholder="Search titles, genres, themes…" autocomplete="off"><span>⌕</span></div></div>
+        <div class="recommend-categories" aria-label="Recommendation categories"><button class="recommend-category active" data-rec-category="personal">Because you like these</button><button class="recommend-category" data-rec-category="similar">Similar to your favorites</button><button class="recommend-category" data-rec-category="gems">Hidden gems</button><button class="recommend-category" data-rec-category="community">Community favorites</button></div>
+        <div class="panel filter-panel">
+          <div class="panel-heading"><div><p class="eyebrow">FINE-TUNE YOUR MATCHES</p><h2>Discovery filters</h2><p class="muted small">12 filters, with advanced tag preferences.</p></div><button id="resetFilters" class="text-button">Reset all</button></div>
+          <div id="simpleFilters" class="simple-filter-grid"></div>
+          <button id="advancedToggle" class="secondary-button advanced-toggle" aria-expanded="false">＋ Tags & title preferences</button>
+          <dialog id="filtersDialog" class="detail-dialog filter-dialog"><div class="filter-dialog-inner"><div class="panel-heading"><div><p class="eyebrow">PERSONAL TASTE</p><h2>Tags & title preferences</h2></div><button id="closeFilters" class="icon-button" aria-label="Close filters">×</button></div><div id="advancedFilters" class="filter-grid"></div></div></dialog>
+          <button id="applyRecommendations" class="primary-button">Find recommendations</button>
+        </div>
+        <div class="section-heading results-heading"><div><p class="eyebrow">YOUR MATCHES</p><h2 id="recommendationHeading">Picked for you</h2><p class="page-subtitle">Every match can explain why it was recommended.</p></div></div>
+        <div id="recommendationResults" class="anime-grid"></div>
+        <div class="community-sources panel"><h2>Community research sources</h2><p class="muted small">Use these communities as evidence and discovery references. Their content is not automatically imported unless their API or written permissions allow it.</p><div class="community-source-links"><a href="https://www.anime-planet.com/" target="_blank" rel="noopener">Anime-Planet ↗</a><a href="https://forums.animesuki.com/" target="_blank" rel="noopener">AnimeSuki ↗</a><a href="https://www.mangaupdates.com/" target="_blank" rel="noopener">MangaUpdates ↗</a><a href="https://www.animeforums.net/" target="_blank" rel="noopener">Anime Forums ↗</a></div></div>
+      </section>
+
+      <section id="page-calendar" class="page">
+        <div class="section-heading"><div><p class="eyebrow">DON'T MISS THE NEXT EPISODE</p><h1>Release calendar</h1><p class="page-subtitle">Upcoming anime episodes grouped by local release date.</p></div><button id="refreshCalendar" class="secondary-button">↻ Refresh</button></div>
+        <div id="calendarList" class="calendar-list"><div class="loading">Loading upcoming episodes…</div></div>
+      </section>
+
+      <section id="page-news" class="page">
+        <div class="section-heading"><div><p class="eyebrow">WHAT'S HAPPENING</p><h1>Anime news</h1><p class="page-subtitle">One combined feed from the available sources.</p></div><button id="refreshNews" class="secondary-button">↻ Refresh</button></div>
+        <div class="all-sources-label"><span class="source-dot"></span> All sources</div>
+        <div id="newsList" class="news-grid"><div class="loading">Loading recent anime news…</div></div>
+      </section>
+
+      <section id="page-mylist" class="page">
+        <div class="section-heading"><div><p class="eyebrow">YOUR PERSONAL LIBRARY</p><h1>My list</h1><p class="page-subtitle">Search a title here and add it directly to your list.</p></div><div class="list-actions"><button id="exportList" class="secondary-button">Export JSON</button><label class="secondary-button import-label">Import JSON<input id="importList" type="file" accept="application/json"></label></div></div>
+        <div class="panel list-search-panel">
+          <div class="inline-search"><input id="myListSearch" type="search" placeholder="Search for an anime, manga, manhwa or light novel"><button id="myListSearchButton">Search & add</button></div>
+          <div id="myListSearchResults" class="compact-results"></div>
+        </div>
+        <div class="list-tabs"><button class="list-tab active" data-list="all">All</button><button class="list-tab" data-list="CURRENT">Watching / Reading</button><button class="list-tab" data-list="COMPLETED">Completed</button><button class="list-tab" data-list="PLANNING">Planning</button><button class="list-tab" data-list="PAUSED">Paused</button><button class="list-tab" data-list="DROPPED">Dropped</button></div>
+        <div id="myListGrid" class="anime-grid"></div>
+        <div class="panel import-account-panel"><h2>Import from another service</h2><p class="muted small">Use a public username where supported, or import a JSON list file above.</p><div class="import-service-row"><select id="importService"><option value="ANILIST">AniList</option><option value="KITSU">Kitsu</option><option value="MAL">MyAnimeList</option></select><input id="importUsername" type="text" placeholder="Username"><button id="importUsernameButton" class="secondary-button">Import username</button></div><p id="importStatus" class="muted small" role="status"></p></div>
+        <p class="muted small list-footnote">Sign in to sync this list between devices. Guest lists stay in this browser until you sign in and sync.</p>
+      </section>
+
+
+      <section id="page-account" class="page">
+        <div class="section-heading"><div><p class="eyebrow">YOUR ANIME FINDER ACCOUNT</p><h1>Account & sign in</h1><p class="page-subtitle">Sign in to save your list, progress, profile and votes across devices.</p></div></div>
+        <div class="panel account-panel"><div id="authStatus" class="muted small">Checking sign-in status…</div><div class="account-actions"><button id="signInButton" class="primary-button">Sign in / Create account</button><button id="signOutButton" class="secondary-button hidden">Sign out</button><button id="syncAccountButton" class="secondary-button">Sync account data</button></div></div>
+        <div class="panel account-panel"><h2>Customize your account</h2><label class="field-title" for="profileDisplayName">Display name</label><input id="profileDisplayName" class="wide-input" maxlength="40" placeholder="Your display name"><label class="field-title" for="profileBio">About me</label><textarea id="profileBio" rows="3" maxlength="280" placeholder="A short profile description"></textarea><button id="saveProfileButton" class="primary-button">Save profile</button><p id="profileStatus" class="muted small"></p></div>
+        <div class="panel account-panel"><h2>Community voting</h2><p class="muted small">Vote on titles while signed in. One vote per account per title; you can change your vote later.</p><div class="inline-search"><input id="voteSearch" type="search" placeholder="Search a title to vote on"><button id="voteSearchButton">Search</button></div><div id="voteSearchResults" class="compact-results"></div></div>
+      </section>
+      <section id="page-forum" class="page"><div class="section-heading"><div><p class="eyebrow">HELP IMPROVE ANIME FINDER</p><h1>Forum & suggestions</h1><p class="page-subtitle">Share advice, report problems and suggest features. Your full suggestion will be emailed to the site owner.</p></div></div><div class="panel account-panel"><label class="field-title" for="forumTitle">Title</label><input id="forumTitle" class="wide-input" maxlength="100" placeholder="What should we improve?"><label class="field-title" for="forumBody">Your suggestion</label><textarea id="forumBody" rows="5" maxlength="3000" placeholder="Describe your idea or feedback…"></textarea><button id="postForumButton" class="primary-button">Send suggestion</button><p id="forumStatus" class="muted small" role="status">Submissions are saved and emailed to the site owner.</p></div><div id="forumPosts" class="forum-posts"></div></section>
+
+      <section id="page-finder" class="page">
+        <div class="section-heading"><div><p class="eyebrow">REMEMBER A STORY OR A FRAME?</p><h1>Don't know the name</h1><p class="page-subtitle">Use a written memory, a screenshot, or both in the same search.</p></div></div>
+        <div class="panel finder-panel">
+          <label class="field-title" for="finderClues">What do you remember?</label>
+          <textarea id="finderClues" rows="4" placeholder="Describe a scene, character, setting, power, plot detail, colors, or anything you remember…"></textarea>
+          <div class="finder-upload-row">
+            <div class="upload-field"><label class="field-title" for="sceneFile">Add a screenshot (optional)</label><input id="sceneFile" type="file" accept="image/*"><p class="muted small">Screenshot matching uses trace.moe for anime scenes. Text clues work across anime, manga, manhwa and light novels; screenshot matching is anime-only. Image uploads are sent to that service for matching.</p></div>
+            <div id="scenePreviewWrap" class="scene-preview-wrap hidden"><img id="scenePreview" alt="Screenshot preview"></div>
+          </div>
+          <button id="combinedFinderButton" class="primary-button">Search with clues + screenshot</button>
+          <p id="finderStatus" class="muted small">You can use either input or combine both for one set of results.</p>
+        </div>
+        <div id="finderResults" class="anime-grid tool-results"></div>
+      </section>
+    </main>
+
+    <footer><span>ANIME FINDER</span><span>Catalog data provided by AniList and Kitsu. Anime Finder is an independent fan project.</span><a href="https://anilist.co/terms" target="_blank" rel="noopener">API / terms</a></footer>
+  </div>
+
+  <dialog id="detailDialog" class="detail-dialog"><div id="detailContent"></div></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
