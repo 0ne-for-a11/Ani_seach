@@ -1,0 +1,9 @@
+{
+  "name": "Anime Finder",
+  "short_name": "Anime Finder",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFFDF9",
+  "theme_color": "#FFFDF9",
+  "icons": []
+}
