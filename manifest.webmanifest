@@ -1,9 +1,0 @@
-{
-  "name": "Anisaga",
-  "short_name": "Anisaga",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#FFFDF9",
-  "theme_color": "#FFFDF9",
-  "icons": []
-}
